@@ -1,4 +1,4 @@
-// P6 配對結果（我的協尋）
+// P6 配對結果（我的東西不見了）
 import { mountShell } from '../ui/shell.js';
 import { db } from '../services/index.js';
 import { icon } from '../ui/icons.js';
@@ -21,7 +21,7 @@ function claimButton(item, reportId, big) {
 function render() {
   const reports = db.listMyReports();
   if (!reports.length) {
-    main.innerHTML = `<div class="page page--narrow"><div class="page-head"><div class="page-head__text"><h1>我的協尋</h1></div></div>
+    main.innerHTML = `<div class="page page--narrow"><div class="page-head"><div class="page-head__text"><h1>我的東西不見了</h1></div></div>
       <div class="empty card">${icon('search', 32)}<b>還沒有協尋單</b>建立協尋單後，系統會自動幫你比對失物
         <div style="margin-top:16px"><a class="btn btn--primary" href="report.html">建立協尋單</a></div></div></div>`;
     return;
