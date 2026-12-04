@@ -8,7 +8,7 @@ const NAV = [
   { key: 'home', href: 'index.html', label: '首頁', icon: 'home' },
   { key: 'wall', href: 'wall.html', label: '失物牆', icon: 'grid' },
   { key: 'register', href: 'register.html', label: '拍照登記', icon: 'camera', fab: true },
-  { key: 'matches', href: 'matches.html', label: '我的東西不見了', mobileLabel: '我的東西<br>不見了', icon: 'search' },
+  { key: 'matches', href: 'matches.html', label: '我的協尋', icon: 'search' },
   { key: 'claim', href: 'claim.html', label: '我的認領', icon: 'user' },
 ];
 
@@ -62,7 +62,7 @@ function bottomNavHtml(active) {
   return NAV.map((n) =>
     n.fab
       ? `<a href="${n.href}" class="bn-fab" aria-label="${n.label}">${icon(n.icon, 24)}</a>`
-      : `<a href="${n.href}" class="${n.key === active ? 'is-active' : ''}" ${n.key === active ? 'aria-current="page"' : ''}>${icon(n.icon, 22)}<span>${n.mobileLabel || n.label}</span></a>`
+      : `<a href="${n.href}" class="${n.key === active ? 'is-active' : ''}" ${n.key === active ? 'aria-current="page"' : ''}>${icon(n.icon, 22)}<span>${n.label}</span></a>`
   ).join('');
 }
 

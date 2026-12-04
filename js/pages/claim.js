@@ -91,7 +91,7 @@ function renderList() {
             })
             .join('')}</div>`
         : `<div class="empty card">${icon('box', 32)}<b>還沒有認領紀錄</b>在配對結果按「這是我的」即可開始認領
-            <div style="margin-top:16px"><a class="btn btn--primary" href="matches.html">前往「我的東西不見了」</a></div></div>`
+            <div style="margin-top:16px"><a class="btn btn--primary" href="matches.html">查看我的協尋</a></div></div>`
     }</div>`;
 }
 
