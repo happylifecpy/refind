@@ -5,10 +5,12 @@ export const CONFIG = {
 
   // Firebase 主控台 → 專案設定 → 你的應用程式 → firebaseConfig（這些值本來就公開在前端，不是密碼）
   FIREBASE_CONFIG: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    appId: '',
+    apiKey: 'AIzaSyAfmxgLgMNqGy4ZdnTOjfDAcmkrHq_kULI',
+    authDomain: 'refind-8abfb.firebaseapp.com',
+    projectId: 'refind-8abfb',
+    storageBucket: 'refind-8abfb.firebasestorage.app',
+    messagingSenderId: '791831057013',
+    appId: '1:791831057013:web:900c978d8308ef87109e3c',
   },
   // Firebase AI Logic（Gemini Developer API，免費、不需綁卡）的模型名稱
   GEMINI_MODEL: 'gemini-3.8-flash',
