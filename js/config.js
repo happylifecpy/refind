@@ -15,7 +15,7 @@ export const CONFIG = {
   // Firebase AI Logic（Gemini Developer API，免費、不需綁卡）的模型名稱
   GEMINI_MODEL: 'gemini-3.8-flash',
   // 選填：App Check 的 reCAPTCHA Enterprise 網站金鑰；留空則不啟用 App Check
-  APP_CHECK_SITE_KEY: '',
+  APP_CHECK_SITE_KEY: '6LfjzEQuAAAAALdB_V6iypsHmHyj3hBXSZRzY-cp',
 
   // 限制登入網域，例如 'xxx.edu.tw'；空字串表示任何 Google 帳號皆可登入（規格書 §12 預設值）
   ALLOWED_DOMAIN: '',
