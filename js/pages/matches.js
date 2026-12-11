@@ -61,7 +61,7 @@ function render() {
           <div><h2 style="font-size:19px;margin:0">${esc(top.item.publicDesc)}</h2>
             <p class="muted small" style="margin-top:6px">${esc(top.item.foundPlace)} · ${timeAgo(top.item.foundAt)}拾獲</p></div>
           <div class="reasons" style="margin-top:0">${top.reasons.map((r) => `<span>✓ ${esc(r)}</span>`).join('')}</div>
-          <div class="loc-box">${icon('building', 20)}<span><b>${esc(loc(top.item.locationId)?.name || '')}</b>${top.item.status === 'pending' ? ' 待收件' : ' 保管中'}<small>${esc(loc(top.item.locationId)?.openHours || '')}</small></span></div>
+          <div class="loc-box">${icon('building', 20)}<span><b>${esc(loc(top.item.locationId)?.name || '')}</b>${({ pending: ' 待收件', stored: ' 保管中', claiming: ' 認領審核中', returned: ' 已發還', expired: ' 已逾期' })[top.item.status] || ''}<small>${esc(loc(top.item.locationId)?.openHours || '')}</small></span></div>
           ${claimButton(top.item, report.id, true)}
         </div>
       </article>

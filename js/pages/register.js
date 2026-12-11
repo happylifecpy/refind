@@ -202,6 +202,7 @@ function renderForm() {
     if (missing.length) {
       err.textContent = `請填寫：${missing.join('、')}`;
       err.hidden = false;
+      err.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     const btn = $('#submit-btn');
