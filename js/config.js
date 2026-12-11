@@ -1,16 +1,19 @@
 // 拾回 ReFind 全域設定
-// 前端階段使用模擬服務（USE_MOCK = true）；串接 Firebase 時改為 false 並填入 FIREBASE_CONFIG。
+// FIREBASE_CONFIG 填好就使用 Firebase；留空（或 USE_MOCK 設為 true）就使用模擬服務。
 export const CONFIG = {
-  USE_MOCK: true,
+  USE_MOCK: false,
 
-  // 串接 Firebase 時填入（目前不使用）
+  // Firebase 主控台 → 專案設定 → 你的應用程式 → firebaseConfig（這些值本來就公開在前端，不是密碼）
   FIREBASE_CONFIG: {
     apiKey: '',
     authDomain: '',
     projectId: '',
     appId: '',
   },
-  GEMINI_MODEL: 'gemini-2.5-flash',
+  // Firebase AI Logic（Gemini Developer API，免費、不需綁卡）的模型名稱
+  GEMINI_MODEL: 'gemini-3.8-flash',
+  // 選填：App Check 的 reCAPTCHA Enterprise 網站金鑰；留空則不啟用 App Check
+  APP_CHECK_SITE_KEY: '',
 
   // 限制登入網域，例如 'xxx.edu.tw'；空字串表示任何 Google 帳號皆可登入（規格書 §12 預設值）
   ALLOWED_DOMAIN: '',

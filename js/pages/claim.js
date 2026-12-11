@@ -61,11 +61,11 @@ function answerForm(item, reportId, retry) {
 }
 
 function bindAnswer(itemId) {
-  $('#claim-form')?.addEventListener('submit', (e) => {
+  $('#claim-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = $('#c-error');
     try {
-      const c = db.submitClaim({ itemId, reportId: $('#c-report').value || null, answer: $('#c-answer').value });
+      const c = await db.submitClaim({ itemId, reportId: $('#c-report').value || null, answer: $('#c-answer').value });
       toast('已送出，等待保管點審核', 'ok');
       location.href = `claim.html?id=${c.id}`;
     } catch (e2) {

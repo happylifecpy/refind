@@ -15,7 +15,7 @@ const NAV = [
 export async function signIn() {
   try {
     const u = await auth.signInWithGoogle();
-    db.ensureUser(u);
+    await db.ensureUser(u);
     toast(`已登入：${u.displayName}`, 'ok');
     return u;
   } catch (e) {
@@ -123,9 +123,9 @@ function bindHeader() {
   });
   $('#notif-list')?.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-id]');
-    if (a) db.markNotificationRead(a.dataset.id);
+    if (a) Promise.resolve(db.markNotificationRead(a.dataset.id)).catch(() => {});
   });
-  $('#read-all')?.addEventListener('click', () => db.markAllNotificationsRead());
+  $('#read-all')?.addEventListener('click', () => Promise.resolve(db.markAllNotificationsRead()).catch((e) => toast(e.message, 'error')));
 }
 
 /**

@@ -13,7 +13,7 @@ export const DEMO_ACCOUNTS = [
   { uid: 'a_admin', email: 'admin@example.edu', displayName: '學務處 系統管理員', role: 'admin', roleLabel: '系統管理員' },
 ];
 
-const LOCATIONS = [
+export const LOCATIONS = [
   { id: 'loc_eng', name: '工程館系辦', building: '工程館', openHours: '平日 9:00–17:00', mapX: 68, mapY: 32 },
   { id: 'loc_lib', name: '圖書館櫃台', building: '圖書館', openHours: '每日 8:00–22:00', mapX: 42, mapY: 46 },
   { id: 'loc_sac', name: '學生活動中心服務台', building: '學生活動中心', openHours: '平日 10:00–20:00', mapX: 24, mapY: 62 },

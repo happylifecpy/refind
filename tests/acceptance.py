@@ -1,4 +1,5 @@
-"""拾回 ReFind 前端驗收測試：依最終系統規格書 §10 T1–T16 逐條執行（模擬服務）。"""
+"""拾回 ReFind 自動驗收測試：依最終系統規格書 §10 T1–T16 逐條執行。
+使用模擬服務（localStorage 設 refind-force-mock=1），不會寫入真的 Firebase。"""
 import json, os, sys, time
 from playwright.sync_api import sync_playwright, expect
 
@@ -51,7 +52,7 @@ with sync_playwright() as p:
     a = ctx.new_page()
     watch(a)
     a.goto(B + 'index.html')
-    a.evaluate("localStorage.clear(); sessionStorage.clear()")
+    a.evaluate("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('refind-force-mock', '1')")
     a.goto(B + 'index.html')
     a.wait_for_timeout(1200)
 

@@ -1,0 +1,115 @@
+rules_version = '2';
+
+// 拾回 ReFind — Firestore 安全規則（最終系統規格書 §6）
+// 使用方式：Firebase 主控台 → Firestore Database → 規則 → 整段貼上 → 發布
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    function me() {
+      return get(userPath()).data;
+    }
+    function hasProfile() {
+      return signedIn() && exists(userPath());
+    }
+    function isAdmin() {
+      return hasProfile() && me().role == 'admin';
+    }
+    function isStaffOrAdmin() {
+      return hasProfile() && me().role in ['staff', 'admin'];
+    }
+    function isStaffOf(locationId) {
+      return hasProfile() && (me().role == 'admin' || (me().role == 'staff' && me().locationId == locationId));
+    }
+    function itemOf(itemId) {
+      return get(/databases/$(database)/documents/items/$(itemId)).data;
+    }
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // 使用者：本人建立（角色只能是 user），角色與所屬保管點只有管理員能改
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.locationId == null
+        && request.resource.data.email == request.auth.token.email.lower();
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && onlyChanges(['displayName']));
+    }
+
+    // 保管點：所有人可讀，管理員可寫
+    match /locations/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 物品（公開資料）：登入者可登記；只有該保管點人員能改狀態
+    match /items/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if isStaffOf(resource.data.locationId) && onlyChanges(['status']);
+      allow delete: if isAdmin();
+    }
+
+    // 原圖與隱藏特徵：只有該保管點人員（與管理員）能讀
+    match /itemSecrets/{id} {
+      allow get: if isStaffOf(itemOf(id).locationId);
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && getAfter(/databases/$(database)/documents/items/$(id)).data.createdBy == request.auth.uid;
+      allow update: if isStaffOf(itemOf(id).locationId);
+    }
+
+    // 協尋單：本人建立與讀取，保管點人員可讀
+    match /reports/{id} {
+      allow read: if signedIn() && (resource.data.ownerUid == request.auth.uid || isStaffOrAdmin());
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'open';
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid && onlyChanges(['status']);
+    }
+
+    // 配對結果：只寫自己的（配對在協尋單擁有者的瀏覽器計算）
+    match /matches/{id} {
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create, update: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && get(/databases/$(database)/documents/reports/$(request.resource.data.reportId)).data.ownerUid == request.auth.uid;
+    }
+
+    // 認領單：id = 物品id_申請人uid；本人建立、被退回後可重新回答（最多退回 3 次）；保管點人員審核與核銷
+    match /claims/{id} {
+      allow read: if signedIn() && (resource.data.claimantUid == request.auth.uid || isStaffOf(resource.data.locationId));
+      allow create: if signedIn()
+        && id == request.resource.data.itemId + '_' + request.auth.uid
+        && request.resource.data.claimantUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rejectCount == 0
+        && request.resource.data.qrToken == null
+        && request.resource.data.locationId == itemOf(request.resource.data.itemId).locationId;
+      allow update: if isStaffOf(resource.data.locationId)
+        || (signedIn()
+          && resource.data.claimantUid == request.auth.uid
+          && resource.data.status == 'rejected'
+          && resource.data.rejectCount < 3
+          && request.resource.data.status == 'pending'
+          && onlyChanges(['answer', 'status', 'updatedAt']));
+    }
+
+    // 站內通知：本人讀取與標為已讀；只能發給自己，保管點人員可發給申請人
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.read == false
+        && (request.resource.data.uid == request.auth.uid || isStaffOrAdmin());
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && onlyChanges(['read']);
+    }
+  }
+}

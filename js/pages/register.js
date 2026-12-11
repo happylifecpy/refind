@@ -190,7 +190,7 @@ function renderForm() {
     f.hiddenFeatures.splice(Number(b.dataset.del), 1);
     render();
   });
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     sync();
     const err = $('#form-error');
@@ -210,7 +210,7 @@ function renderForm() {
     try {
       const desc = f.publicDesc || `${f.color === '其他' ? '' : f.color + '色'}${f.category}`;
       const keywords = Array.from(new Set([...(f.keywords || []), ...ai.extractKeywords(desc)]));
-      state.saved = db.createItem(
+      state.saved = await db.createItem(
         { category: f.category, color: f.color, brand: f.brand, publicDesc: desc, keywords, foundPlace: f.foundPlace, locationId: f.locationId, thumb: state.thumb },
         { photo: state.photo, hiddenFeatures: f.hiddenFeatures }
       );

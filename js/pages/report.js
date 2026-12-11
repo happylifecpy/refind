@@ -157,7 +157,7 @@ function bind() {
     }
     try {
       const offset = WHEN.find((w) => w.key === state.when).offset;
-      const report = db.createReport({
+      const report = await db.createReport({
         text,
         category,
         color,
@@ -166,7 +166,7 @@ function bind() {
         lostDate: startOfToday() - offset * DAY,
         lostPlace: $('#r-place').value.trim(),
       });
-      matchForNewReport(report);
+      await matchForNewReport(report);
       location.href = `matches.html?report=${report.id}`;
     } catch (e2) {
       err.textContent = errorMessage(e2);

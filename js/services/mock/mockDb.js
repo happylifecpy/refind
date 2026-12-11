@@ -7,12 +7,8 @@ import { CONFIG, DOCUMENT_CATEGORY, DEFAULT_CLAIM_QUESTION } from '../../config.
 
 const DAY = 86400000;
 
-export class PermissionError extends Error {
-  constructor(msg = '權限不足：此操作被安全規則拒絕') {
-    super(msg);
-    this.code = 'permission-denied';
-  }
-}
+import { PermissionError } from '../errors.js';
+export { PermissionError };
 
 function uid() {
   return mockAuth.currentUser()?.uid || null;
@@ -108,6 +104,13 @@ export const mockDb = {
       active: loc.active !== false,
     };
     return store.set('locations', id, data);
+  },
+
+  // 系統初始化：保管點清單為空時，由管理員一鍵建立預設保管點
+  async seedDefaultLocations() {
+    if (!isAdmin()) throw new PermissionError();
+    const { LOCATIONS } = await import('./seed.js');
+    store.transaction(() => LOCATIONS.forEach(({ id, ...l }) => store.set('locations', id, { ...l, active: true })));
   },
 
   // ---------- items（公開）＋ itemSecrets（限 staff） ----------

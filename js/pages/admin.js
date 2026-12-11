@@ -48,6 +48,7 @@ function layout() {
   const p = ctx.profile;
   const locs = db.listLocations({ includeInactive: true });
   if (!state.locationId) state.locationId = p.role === 'staff' ? p.locationId : locs[0]?.id;
+  if (!locs.length && p.role === 'admin' && !location.hash) state.view = 'roles';
   const myLoc = locs.find((l) => l.id === state.locationId);
   $('#app').innerHTML = `<div class="admin">
     <aside class="sidebar">
@@ -243,6 +244,7 @@ function viewRoles() {
     </section>
     <section class="card card--lg stack">
       <div class="row"><h2 style="margin:0">保管點</h2><span class="spacer"></span><button class="btn btn--ghost btn--sm" data-loc-edit="">${icon('plus', 16)}新增保管點</button></div>
+      ${locs.length ? '' : `<div class="notice notice--info">${icon('building', 18)}<span style="flex:1">還沒有任何保管點。可以一鍵建立 6 個預設保管點（之後都能再編輯）。</span><button class="btn btn--primary btn--sm" data-seed-locs>建立預設保管點</button></div>`}
       <div id="loc-form"></div>
       <div class="table-wrap"><table class="table"><thead><tr><th>名稱</th><th>建築</th><th>開放時間</th><th>地圖座標</th><th>狀態</th><th><span class="sr-only">操作</span></th></tr></thead><tbody>
         ${locs.map((l) => `<tr><td><b>${esc(l.name)}</b></td><td>${esc(l.building)}</td><td>${esc(l.openHours)}</td><td class="muted">${l.mapX}%, ${l.mapY}%</td><td>${l.active ? '<span class="badge badge--ok">啟用</span>' : '<span class="badge badge--muted">停用</span>'}</td><td><button class="btn btn--ghost btn--sm" data-loc-edit="${l.id}">${icon('edit', 16)}編輯</button></td></tr>`).join('')}
@@ -334,7 +336,7 @@ function bindView() {
     }
     if (t.closest('[data-redeem]')) {
       try {
-        const res = db.redeemQr(state.scanResult.payload);
+        const res = await db.redeemQr(state.scanResult.payload);
         state.scanResult = { done: true, ...res };
         toast('核銷完成', 'ok');
       } catch (err) {
@@ -348,14 +350,15 @@ function bindView() {
       return $('#lf-name').focus();
     }
     if (t.closest('[data-loc-cancel]')) $('#loc-form').innerHTML = '';
+    if (t.closest('[data-seed-locs]')) return act(() => db.seedDefaultLocations(), '已建立預設保管點');
   };
-  view.onsubmit = (e) => {
+  view.onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target;
     if (f.id === 'qr-manual') return handleQr($('#qr-text').value);
     if (f.id === 'find-user') {
       try {
-        const u = db.findUserByEmail($('#find-email').value);
+        const u = await db.findUserByEmail($('#find-email').value);
         $('#user-result').innerHTML = u ? userCard(u) : `<p class="muted">找不到這個帳號。對方需要先用 Google 登入過一次。</p>`;
       } catch (err) {
         toast(errorMessage(err), 'error');
@@ -400,9 +403,9 @@ function bindView() {
   });
 }
 
-function act(fn, okMsg) {
+async function act(fn, okMsg) {
   try {
-    fn();
+    await fn();
     toast(okMsg, 'ok');
   } catch (e) {
     toast(errorMessage(e), 'error');
@@ -430,10 +433,12 @@ if (ctx) {
       const v = location.hash.slice(1);
       if (v && v !== state.view) go(v);
     });
-    db.onChange(['items', 'claims', 'locations', 'users'], () => {
+    db.onChange(['items', 'claims', 'locations', 'users', 'itemSecrets'], () => {
       // 正在填表時不重繪，避免輸入被清掉
       if (document.activeElement?.closest('form')) return;
-      if (state.view !== 'scan') render();
+      if (state.view === 'scan') return;
+      layout();
+      render();
     });
   }
 }

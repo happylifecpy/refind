@@ -1,7 +1,19 @@
-# 拾回 ReFind — 前端（模擬服務版）
+# 拾回 ReFind — AI 校園失物招領平台
 
-依「拾回 ReFind 最終系統規格書 v2.0」完成的前端：純 HTML、CSS、JavaScript（ES Modules），不使用框架。
-本階段**不串接 Firebase 與外部 AI**，登入、資料庫與 AI 都以模擬服務運作，但介面與流程完整可操作。
+依「拾回 ReFind 最終系統規格書 v2.0」開發：純 HTML、CSS、JavaScript（ES Modules）＋ Firebase。
+
+- **Firebase 模式**：`js/config.js` 填好 `FIREBASE_CONFIG` 後，使用 Firebase Authentication（Google 登入）、Cloud Firestore 與 Firebase AI Logic（Gemini）。
+- **模擬模式**：`FIREBASE_CONFIG` 留空時，登入、資料庫與 AI 改用瀏覽器內的模擬服務，方便離線開發與自動測試。
+
+## Firebase 設定（第一次）
+
+1. Firebase 主控台建立專案 → 新增網頁應用程式 → 把 `firebaseConfig` 貼到 `js/config.js` 的 `FIREBASE_CONFIG`。
+2. Authentication → 啟用 **Google** 登入；在「授權網域」加入 `happylifecpy.github.io`。
+3. Firestore Database → 建立資料庫（正式版模式）→「規則」頁貼上 `firestore.rules` 全文 → 發布。
+4. AI Logic → 啟用 **Gemini Developer API**（免費方案）。
+5. 用自己的 Google 帳號登入網站一次，再到 Firestore 的 `users/{你的 uid}` 把 `role` 改成 `admin`。
+6. 重新整理網站 →「保管點後台」→「系統管理」→「建立預設保管點」。
+7. （選用）App Check：建立 reCAPTCHA Enterprise 金鑰，填入 `APP_CHECK_SITE_KEY`。
 
 ## 執行方式
 
@@ -15,7 +27,7 @@ python -m http.server 8765        # 或 VS Code 的 Live Server
 
 部署到 GitHub Pages 時直接推上 `main` 分支根目錄即可。
 
-## 示範帳號（模擬 Google 登入）
+## 模擬模式的示範帳號
 
 | 帳號 | 角色 | 用途 |
 | --- | --- | --- |
@@ -65,18 +77,19 @@ js/
 └─ pages/                 各頁面邏輯（只呼叫 services 與 core）
 ```
 
-### 串接 Firebase 的步驟
+### Firebase 實作（js/services/firebase/）
 
-1. 在 `js/services/` 新增 `firebaseAuth.js`、`firebaseDb.js`、`firebaseAi.js`，**函式名稱與參數和 mock 版相同**。
-2. 在 `js/services/index.js` 依 `CONFIG.USE_MOCK` 切換實作，並在 `config.js` 填入 `FIREBASE_CONFIG`。
-3. 把 `mockDb.js` 裡每個函式開頭的權限檢查，搬成 `firestore.rules`（規格書 §6）。
-4. `onChange()` 改用 Firestore 的 `onSnapshot` 即時監聽。
+- `firebaseApp.js`：初始化（SDK 13.5.0 打包在 `js/vendor/firebase-13.5.0.js`）。
+- `firebaseAuth.js`：Google 登入（signInWithPopup）。
+- `firebaseDb.js`：讀取來自 `onSnapshot` 即時監聽的快取，寫入回傳 Promise；審核與核銷使用 transaction。
+- `firebaseAi.js`：Firebase AI Logic，要求 Gemini 回傳 JSON，並在前端驗證欄位。
+- 權限的最終把關在根目錄的 `firestore.rules`。
 
-需要實作的介面：
+兩種實作共用的介面：
 
 - **auth**：`currentUser()`、`onAuthStateChanged(cb)`、`signInWithGoogle()`、`signOut()`
 - **ai**：`analyzePhoto(photo, fileName)`、`parseText(text)`；回傳格式同規格書 §8 的 JSON
-- **db**：`ensureUser`、`getMyProfile`、`updateUser`、`findUserByEmail`、`listStaff`、`listLocations`、`getLocation`、`saveLocation`、`listItems`、`getItem`、`createItem`、`setItemStatus`、`getItemSecret`、`getClaimQuestion`、`createReport`、`listMyReports`、`getReport`、`closeReport`、`saveMatch`、`listMatchesForReport`、`listMyMatches`、`submitClaim`、`getMyClaimForItem`、`getClaim`、`listMyClaims`、`listClaimsForLocation`、`reviewClaim`、`lookupQr`、`redeemQr`、`createNotification`、`listMyNotifications`、`markNotificationRead`、`markAllNotificationsRead`、`onChange`
+- **db**（讀取為同步、寫入為 async）：`ensureUser`、`getMyProfile`、`updateUser`、`findUserByEmail`、`listStaff`、`listLocations`、`getLocation`、`saveLocation`、`listItems`、`getItem`、`createItem`、`setItemStatus`、`getItemSecret`、`getClaimQuestion`、`createReport`、`listMyReports`、`getReport`、`closeReport`、`saveMatch`、`listMatchesForReport`、`listMyMatches`、`submitClaim`、`getMyClaimForItem`、`getClaim`、`listMyClaims`、`listClaimsForLocation`、`reviewClaim`、`lookupQr`、`redeemQr`、`createNotification`、`listMyNotifications`、`markNotificationRead`、`markAllNotificationsRead`、`seedDefaultLocations`、`onChange`
 
 ## 模擬服務說明
 
@@ -92,7 +105,9 @@ js/
 
 ## 測試
 
-`tests/acceptance.py` 依規格書 §10 自動執行 T1–T16，需要 Python Playwright：
+- `testing/學生操作測試檢核表.csv`：學生實際操作 Firebase 版本時填寫。
+- `testing/AI技術檢核表.csv`：規格、權限、部署等技術檢核。
+- `tests/acceptance.py`：在模擬模式自動執行規格書 §10 T1–T16，需要 Python Playwright：
 
 ```bash
 pip install playwright && playwright install chromium
