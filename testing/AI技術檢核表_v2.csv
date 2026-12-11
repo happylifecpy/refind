@@ -1,0 +1,24 @@
+﻿編號,規格與基礎標準,學生案例,技術檢核項目,檢核方式,檢核結果,證據,待辦,重測紀錄
+T001,A1、A2、A3；規格 §3 F0–F10,S002–S024,規格書 11 項功能皆有對應頁面與程式,對照規格書 §3 與 js/pages、js/services 程式,靜態符合,F0–F10 皆有實作；F9、F10（P1）亦已完成,—,
+T002,課程技術規範；規格 §7,S001、S002,使用 HTML/CSS/JS、Firebase Authentication（Google）、Firestore、GitHub Pages、GitHub,檢閱程式結構、vendor SDK 與部署設定,靜態符合,純 HTML/CSS/JS；Firebase JS SDK 13.5.0；Google 登入；Firestore；GitHub Pages（main/根目錄）,—,2026-12-11：config.js 已填入 refind-8abfb 設定並推送（commit c001d4f）
+T003,C6；規格 §6 安全規則,S023、S024,firestore.rules 是否完整實作規格書 §6 權限表,逐條對照 §6 與 firestore.rules,靜態符合,8 個集合皆有規則；角色只能由管理員修改；itemSecrets 限保管點人員,以一般帳號實測（S023、S024）,2026-12-11：規則已於 Firebase 主控台發布
+T004,C6；規格 §6,S009、S012,原圖與隱藏特徵（itemSecrets）不外洩,檢閱規則與失物牆程式；公開頁只讀 items.thumb,靜態符合,itemSecrets 讀取規則 isStaffOf；證件類 thumb 存空字串,規則發布後以一般帳號實測,
+T005,C6；規格 §6、§10 T2,S023,一般使用者無法把自己升級為管理員,檢閱 users 規則：建立時 role 必須是 user，更新限管理員或只改 displayName,靜態符合,users create/update 規則,規則發布後實測,
+T006,C1、E3；規格 F6、§10 T13–T14,S019、S020,領取券只能核銷一次,檢閱 redeemQr：Firestore transaction 檢查 approved、token、期限,靜態符合,firebaseDb.redeemQr 使用 runTransaction；模擬服務自動測試 T13、T14 通過,Firebase 上實測,
+T007,D2；規格 F6、§10 T15,S017,退回 3 次後鎖定線上認領,檢閱前端判斷與 claims 更新規則 rejectCount < 3,靜態符合,前端與規則雙重限制；模擬服務自動測試 T15 通過,Firebase 上實測,
+T008,A2；規格 §8,S005、S027,AI 辨識使用 Firebase AI Logic，逾時 10 秒改手動,檢閱 firebaseAi.js 與 services/index.js 逾時包裝,靜態符合,模型 gemini-3.8-flash（Gemini Developer API 免費層）；回傳 JSON 並在前端驗證欄位,學生登入後實測拍照辨識（S005）,2026-12-11：AI Logic 已啟用 Gemini Developer API
+T009,A2；規格 §8 配對計分,S013,配對分數依規則計算、門檻 60、前 5 名,檢閱 core/match.js,靜態符合,類別 40、顏色 25、關鍵字 15、時間 10、地點 10；模擬服務自動測試 T9 通過,—,
+T010,A2；規格 §9 照片大小,S005,原圖 ≤ 300 KB、縮圖 ≤ 60 KB，不超過 Firestore 單筆 1 MiB,檢閱 core/image.js 壓縮邏輯,靜態符合,長邊 800px／240px，超過即降品質與尺寸,—,
+T011,C2；規格 F7,S015,新配對以站內通知即時送達,檢閱 onSnapshot 監聽與 core/sync.js,靜態符合,items 變更觸發協尋單擁有者端比對並寫入 notifications,Firebase 上實測,
+T012,C5,S021、S022,資料存於 Firestore，重新整理與換裝置仍在,檢閱資料存取層（Firebase 模式不使用 localStorage）,靜態符合,firebaseDb 讀寫皆經 Firestore,Firebase 上實測,
+T013,A2；規格 F9,—,保管期限 30／90 天與 7 天內到期紅字,檢閱 createItem 的 expireAt 與後台到期顯示,靜態符合,學生無法在短時間內等到到期，不列入操作表,可於展示前用主控台修改一筆測試物品的 foundAt 驗證（需學生同意）,
+T014,E2；規格 §7,S001,GitHub Pages 網址可開啟,開啟 https://happylifecpy.github.io/refind/,符合,https://happylifecpy.github.io/refind/ 可開啟，首頁與失物牆正常顯示（Firebase 模式，目前 0 筆）,—,2026-12-11：重新部署後開啟確認
+T015,E4,—,已備份穩定版本,檢閱 GitHub repo commit 紀錄,靜態符合,happylifecpy/refind main 分支有完整 commit 紀錄,展示前建立版本標籤（tag）,
+T016,規格 §7 授權網域,S002,Firebase Authentication 已加入 happylifecpy.github.io,學生於 Firebase 主控台確認,符合,Authentication → 授權網域已含 happylifecpy.github.io；Google 登入已啟用,學生實際登入確認（S002）,2026-12-11：主控台設定完成
+T017,規格 §8 App Check,—,Gemini 呼叫啟用 App Check,檢閱 firebaseApp.js,靜態符合,已建立 reCAPTCHA Enterprise 金鑰並於 App Check 註冊 refind-web；AI Logic 已強制執行 App Check；config.js 已填入網站金鑰,學生實測 AI 辨識時確認沒有 App Check 錯誤,2026-12-11：修正（commit 6b72663）
+T018,B4,S025,手機版 RWD,檢閱 CSS 斷點；390px／1366px 截圖檢查,靜態符合,底部導覽（<900px）與頂部導覽（≥900px）,學生手機實測,
+T019,D1、D3,S007、S014,空白輸入有提示；失敗不顯示成功,檢閱表單驗證與錯誤處理,靜態符合,寫入失敗時顯示錯誤訊息並恢復按鈕，不跳到完成畫面,—,
+T020,安全,—,程式中沒有私密金鑰,搜尋程式碼中的金鑰字串,靜態符合,只有 Firebase 公開設定；Gemini 經 Firebase AI Logic 呼叫，不放 API 金鑰,—,
+T021,E1、E3,S013–S020,核心流程（登記→協尋→認領→核銷）可完整操作,學生依操作表實測,未測試,模擬服務自動測試 16/16 通過，Firebase 版尚待學生實測,學生填寫操作表後彙整,
+T022,C3、C4,S008、S019,修改與刪除,對照規格書功能,不適用,規格僅有狀態修改（收件、核准、核銷），已由 S008、S019 涵蓋；規格未要求刪除功能,—,
+T023,規格 §6 查詢,S013、S016,Firestore 查詢不需要複合索引,檢閱 firebaseDb 查詢條件,靜態符合,只使用單一欄位等值查詢，排序在前端進行,—,
