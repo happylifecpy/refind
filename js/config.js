@@ -13,7 +13,7 @@ export const CONFIG = {
     appId: '1:791831057013:web:900c978d8308ef87109e3c',
   },
   // Firebase AI Logic（Gemini Developer API，免費、不需綁卡）的模型名稱
-  GEMINI_MODEL: 'gemini-3.8-flash',
+  GEMINI_MODEL: 'gemini-3.5-flash-lite',
   // 選填：App Check 的 reCAPTCHA Enterprise 網站金鑰；留空則不啟用 App Check
   APP_CHECK_SITE_KEY: '6LfjzEQuAAAAALdB_V6iypsHmHyj3hBXSZRzY-cp',
 
