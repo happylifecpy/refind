@@ -2,7 +2,7 @@
 
 - **專案**：拾回 ReFind — AI 校園失物招領平台（Project B）
 - **規格版本**：最終系統規格書（W13 確認版）
-- **程式版本**：GitHub `happylifecpy/refind` main 分支，版本標籤 `w14-tested`
+- **程式版本**：GitHub `happylifecpy/refind` main 分支，程式最後修改 commit `bca0e26`
 - **測試日期**：2026-12-11
 - **展示網址**：https://happylifecpy.github.io/refind/
 - **檢核表**
@@ -70,7 +70,7 @@
 | E1 同學能自行完成核心任務 | S013、S015、S022–S025 | — | 通過：第二帳號由學生自行操作完成 |
 | E2 展示網址可開啟 | S001 | T014 | 通過 |
 | E3 核心流程完整 | S013–S020 | T021 | 通過 |
-| E4 已備份穩定版本 | — | T015 | 通過：GitHub commit 紀錄與版本標籤 `w14-tested` |
+| E4 已備份穩定版本 | — | T015 | 通過：GitHub main 分支完整 commit 紀錄，穩定版為 commit `bca0e26` |
 
 ## 問題、修正與重測
 
@@ -104,7 +104,7 @@
   - 剩下的只有不影響展示的次要限制：退回 3 次鎖定未在 Firebase 實測、地圖標籤重疊、相機掃描未實測。
 - **核心流程實測證據**：S005–S008、S013–S021 的實測結果，以及 T021。
 - **展示網址**：https://happylifecpy.github.io/refind/
-- **備份狀態**：GitHub `happylifecpy/refind` main 分支，版本標籤 `w14-tested`。
+- **備份狀態**：GitHub `happylifecpy/refind` main 分支，程式最後修改 commit `bca0e26`。
 
 學生確認：待確認
 

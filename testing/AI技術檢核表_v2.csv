@@ -13,7 +13,7 @@ T011,C2；規格 F7,S015,新配對以站內通知即時送達,檢閱 onSnapshot 
 T012,C5,S021、S022,資料存於 Firestore，重新整理與換裝置仍在,檢閱資料存取層（Firebase 模式不使用 localStorage）,符合,Firebase 實測：重新整理（S021）與換裝置（S022）資料皆一致,—,2026-12-11 Firebase 實測
 T013,A2；規格 F9,—,保管期限 30／90 天與 7 天內到期紅字,檢閱 createItem 的 expireAt 與後台到期顯示,靜態符合,學生無法在短時間內等到到期，不列入操作表,可於展示前用主控台修改一筆測試物品的 foundAt 驗證（需學生同意）,
 T014,E2；規格 §7,S001,GitHub Pages 網址可開啟,開啟 https://happylifecpy.github.io/refind/,符合,https://happylifecpy.github.io/refind/ 電腦與手機皆可開啟,—,2026-12-11：重新部署後開啟確認
-T015,E4,—,已備份穩定版本,檢閱 GitHub repo commit 紀錄,符合,GitHub main 分支完整 commit 紀錄；已建立版本標籤 w14-tested,—,2026-12-11 Firebase 實測
+T015,E4,—,已備份穩定版本,檢閱 GitHub repo commit 紀錄,符合,GitHub main 分支完整 commit 紀錄；穩定版 commit bca0e26,—,2026-12-11 Firebase 實測
 T016,規格 §7 授權網域,S002,Firebase Authentication 已加入 happylifecpy.github.io,學生於 Firebase 主控台確認,符合,Authentication → 授權網域已含 happylifecpy.github.io；Google 登入已啟用,學生實際登入確認（S002）,2026-12-11：主控台設定完成
 T017,規格 §8 App Check,—,Gemini 呼叫啟用 App Check,檢閱 firebaseApp.js,符合,實測：AI 請求帶 App Check token 成功（reCAPTCHA Enterprise 已有評估紀錄）,—,2026-12-11：修正（commit 6b72663）
 T018,B4,S025,手機版 RWD,檢閱 CSS 斷點；390px／1366px 截圖檢查,符合,學生手機實測 S025 通過,—,2026-12-11 Firebase 實測
